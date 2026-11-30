@@ -109,6 +109,13 @@ public class SmartPenOverlayView extends View {
         postInvalidate();
     }
 
+    public void translateRecognizedSpline(float dx, float dy) {
+        if (mActiveType == ShapeType.SPLINE && mActiveSplinePath != null) {
+            mActiveSplinePath.offset(dx, dy);
+            postInvalidate();
+        }
+    }
+
     public void clearPreview() {
         mActiveType = ShapeType.NONE;
         mActiveSplinePath = null;

@@ -335,6 +335,15 @@ public class SmartPenManager {
                             mOverlayView.translateRecognizedCircle(x - mLastX, y - mLastY);
                         } else if (st == SmartPenOverlayView.ShapeType.POLYGON) {
                             mOverlayView.translateRecognizedPolygon(x - mLastX, y - mLastY);
+                        } else if (st == SmartPenOverlayView.ShapeType.SPLINE) {
+                            float dx = x - mLastX;
+                            float dy = y - mLastY;
+                            mOverlayView.translateRecognizedSpline(dx, dy);
+                            for (int i = 0; i < mRecognizedSplinePoints.size(); i++) {
+                                PointF pt = mRecognizedSplinePoints.get(i);
+                                pt.x += dx;
+                                pt.y += dy;
+                            }
                         }
                     }
                     mLastX = x;

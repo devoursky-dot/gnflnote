@@ -1,10 +1,10 @@
 {
-    "patchVersion":  207,
-    "patchName":  "2.0.7",
-    "buildDate":  "2026-11-26 19:11",
-    "minBaseVersionCode":  20900200,
-    "dexUrl":  "https://raw.githubusercontent.com/devoursky-dot/gnflnote/main/ota/gnfl_patch.dex",
-    "sha256":  "b2db44d52335cd55bf9dc743649839bc22b3d0a684c06d7b3919ed33a0d508dd",
-    "sizeBytes":  200312,
-    "releaseNotes":  "스마트펜 원·타원 자동 타협 보정 추가 (기울어진 타원 및 ±12도 수평/수직 정렬 지원)"
+    "patchVersion": 208,
+    "patchName": "2.0.8",
+    "buildDate": "2026-11-30 15:00",
+    "minBaseVersionCode": 20900200,
+    "dexUrl": "https://raw.githubusercontent.com/devoursky-dot/gnflnote/main/ota/gnfl_patch.dex",
+    "sha256": "ae84cec299391f0e9b9f0763b999ca78d9f09e64d6b6892ec66ead95375416ee",
+    "sizeBytes": 200532,
+    "releaseNotes": "스마트펜 스플라인 곡선 보정 후 드래그하여 전체 위치 평행이동 기능 추가"
 }
