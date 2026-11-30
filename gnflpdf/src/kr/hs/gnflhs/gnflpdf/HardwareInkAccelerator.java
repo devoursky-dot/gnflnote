@@ -31,7 +31,8 @@ public class HardwareInkAccelerator {
     private float viewOffsetX = 0f;
     private float viewOffsetY = 0f;
     private final int instanceId = System.identityHashCode(this);
-    private final Paint scaledPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint scaledPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    private final Path liveQuadPath = new Path();
     private static final PorterDuffXfermode SRC_MODE = new PorterDuffXfermode(PorterDuff.Mode.SRC);
 
     private boolean initialized = false;
@@ -221,6 +222,65 @@ public class HardwareInkAccelerator {
             }
         } catch (Throwable t) {
             Log.w(TAG, "drawSegmentAndFlush error: " + t.getMessage());
+        }
+    }
+
+    /**
+     * Draws a smooth quadratic Bezier curve segment (start -> ctrl -> end) directly onto
+     * the hardware OSD[1] overlay bitmap and flushes ONLY its tight bounding rect (~0.25ms).
+     * Matches final GPU Path quadTo math 1:1 for zero rough-to-smooth jump!
+     */
+    public void drawQuadSegmentAndFlush(float startX, float startY, float ctrlX, float ctrlY,
+                                        float endX, float endY, Paint paint, boolean isHighlighter) {
+        if (!isAvailable()) return;
+        if (!preparing) {
+            beginStroke();
+        }
+        try {
+            float fsx = startX * viewToFbScaleX + viewOffsetX;
+            float fsy = startY * viewToFbScaleY + viewOffsetY;
+            float fcx = ctrlX * viewToFbScaleX + viewOffsetX;
+            float fcy = ctrlY * viewToFbScaleY + viewOffsetY;
+            float fex = endX * viewToFbScaleX + viewOffsetX;
+            float fey = endY * viewToFbScaleY + viewOffsetY;
+
+            scaledPaint.set(paint);
+            scaledPaint.setFlags(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+            scaledPaint.setStyle(Paint.Style.STROKE);
+            scaledPaint.setStrokeJoin(Paint.Join.ROUND);
+            scaledPaint.setStrokeWidth(paint.getStrokeWidth() * viewToFbScaleX);
+            if (isHighlighter) {
+                scaledPaint.setXfermode(SRC_MODE);
+            } else {
+                scaledPaint.setXfermode(null);
+            }
+
+            liveQuadPath.reset();
+            liveQuadPath.moveTo(fsx, fsy);
+            liveQuadPath.quadTo(fcx, fcy, fex, fey);
+            overlayCanvas.drawPath(liveQuadPath, scaledPaint);
+
+            float minX = Math.min(fsx, Math.min(fcx, fex));
+            float minY = Math.min(fsy, Math.min(fcy, fey));
+            float maxX = Math.max(fsx, Math.max(fcx, fex));
+            float maxY = Math.max(fsy, Math.max(fcy, fey));
+            int pad = (int) Math.ceil(scaledPaint.getStrokeWidth() * 0.75f) + 8;
+            int left = Math.max(0, (int) Math.floor(minX) - pad);
+            int top = Math.max(0, (int) Math.floor(minY) - pad);
+            int right = Math.min(fbWidth, (int) Math.ceil(maxX) + pad);
+            int bottom = Math.min(fbHeight, (int) Math.ceil(maxY) + pad);
+            if (right > left && bottom > top) {
+                dirtyRect.set(left, top, right, bottom);
+                accumulatedDirty.union(dirtyRect);
+                hasOverlayContent = true;
+
+                long t0 = System.nanoTime();
+                CvtRenderNativeInterface.render(0, dirtyRect, false);
+                lastFlushMicros = (System.nanoTime() - t0) / 1000L;
+                totalFlushCount++;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "drawQuadSegmentAndFlush error: " + t.getMessage());
         }
     }
 

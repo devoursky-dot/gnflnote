@@ -61,6 +61,8 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
     private float mEraserRectStartX, mEraserRectStartY, mEraserRectEndX, mEraserRectEndY;
     private final Paint mEraserBoxFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mEraserBoxStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mEraserFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float mLiveMidX, mLiveMidY, mLiveCtrlX, mLiveCtrlY;
 
     // ─── SurfaceView + GPU 하드웨어 가속 & VSync 60fps ────────────────
     private boolean mSurfaceReady = false;
@@ -365,6 +367,12 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
         mEraserBoxStrokePaint.setColor(Color.parseColor("#EF4444"));
         mEraserBoxStrokePaint.setStrokeWidth(4f);
         mEraserBoxStrokePaint.setPathEffect(new DashPathEffect(new float[] { 18f, 12f }, 0f));
+
+        mEraserFillPaint.setStyle(Paint.Style.FILL);
+        mEraserFillPaint.setColor(Color.argb(46, 148, 163, 184));
+        mEraserRingPaint.setStyle(Paint.Style.STROKE);
+        mEraserRingPaint.setColor(Color.argb(215, 51, 65, 85));
+        mEraserRingPaint.setStrokeWidth(4.5f);
     }
 
     // ─── SurfaceHolder.Callback ──────────────────────────────────────
@@ -1408,19 +1416,19 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
     }
 
     /**
-     * 손바닥/손등 터치의 최대 영역(max(touchMajor, touchMinor))에 맞춰
-     * 유동적으로 원형 지우개 반지름을 계산 (EMA 스무딩으로 떨림 방지).
+     * 손바닥/손등 터치의 최대 영역(max(touchMajor, touchMinor))보다 넉넉하게(1.65배, 최소 반지름 115px)
+     * 원형 지우개 반지름을 유동 조절하여 손바닥 바깥으로 시원하게 보이면서 지워지게 처리.
      */
     private float computeDynamicPalmRadius(MotionEvent ev, int idx) {
-        if (ev == null || idx < 0 || idx >= ev.getPointerCount()) return 64f;
+        if (ev == null || idx < 0 || idx >= ev.getPointerCount()) return 130f;
         float major = ev.getTouchMajor(idx);
         float minor = ev.getTouchMinor(idx);
         float span = Math.max(major, minor);
-        float target = Math.max(52f, Math.min(260f, span * 0.95f));
+        float target = Math.max(115f, Math.min(300f, span * 1.65f));
         if (mSmoothedPalmRadius <= 0f) {
             mSmoothedPalmRadius = target;
         } else {
-            mSmoothedPalmRadius = mSmoothedPalmRadius * 0.60f + target * 0.40f;
+            mSmoothedPalmRadius = mSmoothedPalmRadius * 0.58f + target * 0.42f;
         }
         return mSmoothedPalmRadius;
     }
@@ -1622,19 +1630,23 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
                 } else if (mToolMode == ToolMode.PEN && mActiveStroke != null) {
                     if (!mSmartRecognized) {
                         int hist = ev.getHistorySize();
-                        float px = docToScreenX(mLastDocX);
-                        float py = docToScreenY(mLastDocY);
                         for (int h = 0; h < hist; h++) {
                             float hx = ev.getHistoricalX(idx, h);
                             float hy = ev.getHistoricalY(idx, h);
                             float hdx = clampPenDocX(screenToDocX(hx));
                             float hdy = clampPenDocY(screenToDocY(hy));
-                            mActiveStroke.appendPointFast(hdx, hdy);
                             float csx = docToScreenX(hdx), csy = docToScreenY(hdy);
+                            if (Math.hypot(csx - mLiveCtrlX, csy - mLiveCtrlY) < 1.8f) continue;
+                            mActiveStroke.appendPointFast(hdx, hdy);
                             if (!mActiveStroke.isHighlighter || (mAccelerator != null && mAccelerator.isAvailable())) {
-                                drawFastLiveSegmentToSurface(px, py, csx, csy, mActiveStroke);
+                                float newMidX = (mLiveCtrlX + csx) * 0.5f;
+                                float newMidY = (mLiveCtrlY + csy) * 0.5f;
+                                drawFastLiveQuadToSurface(mLiveMidX, mLiveMidY, mLiveCtrlX, mLiveCtrlY, newMidX, newMidY, mActiveStroke);
+                                mLiveMidX = newMidX;
+                                mLiveMidY = newMidY;
+                                mLiveCtrlX = csx;
+                                mLiveCtrlY = csy;
                             }
-                            px = csx; py = csy;
                             mLastDocX = hdx; mLastDocY = hdy;
                         }
                     }
@@ -1862,8 +1874,12 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
         mLastDocY = s.points.get(0).y;
         mUiHandler.postDelayed(mPauseRunnable, PAUSE_THRESHOLD_MS);
         float csx = docToScreenX(mLastDocX), csy = docToScreenY(mLastDocY);
+        mLiveMidX = csx;
+        mLiveMidY = csy;
+        mLiveCtrlX = csx;
+        mLiveCtrlY = csy;
         if (!s.isHighlighter || (mAccelerator != null && mAccelerator.isAvailable())) {
-            drawFastLiveSegmentToSurface(csx, csy, csx + 0.5f, csy + 0.5f, s);
+            drawFastLiveSegmentToSurface(csx, csy, csx + 0.25f, csy + 0.25f, s);
         }
     }
 
@@ -1891,9 +1907,12 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
             return;
         }
 
-        float prevSx = docToScreenX(mLastDocX);
-        float prevSy = docToScreenY(mLastDocY);
+        float curSx = docToScreenX(dx);
+        float curSy = docToScreenY(dy);
         float moveScreenDist = (float) Math.hypot(sx - mLastScreenX, sy - mLastScreenY);
+        if (Math.hypot(curSx - mLiveCtrlX, curSy - mLiveCtrlY) < 1.5f) {
+            return;
+        }
         mActiveStroke.appendPointFast(dx, dy);
 
         if (moveScreenDist > 8.0f) {
@@ -1903,8 +1922,6 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
         mLastDocX = dx;
         mLastDocY = dy;
 
-        float curSx = docToScreenX(dx);
-        float curSy = docToScreenY(dy);
         if (mActiveStroke.isHighlighter && (mAccelerator == null || !mAccelerator.isAvailable())) {
             // CPU fallback: 형광펜은 단일 Path를 부분 갱신해 이음새 0% + 빠른 속도 동시 달성!
             float pad = Math.max(32f, mActiveStroke.widthDoc * mScale * 1.3f);
@@ -1915,7 +1932,13 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
                     (int) (docToScreenY(mActiveStroke.maxY) + pad));
             renderDirtyRegion(mTmpDirty);
         } else {
-            drawFastLiveSegmentToSurface(prevSx, prevSy, curSx, curSy, mActiveStroke);
+            float newMidX = (mLiveCtrlX + curSx) * 0.5f;
+            float newMidY = (mLiveCtrlY + curSy) * 0.5f;
+            drawFastLiveQuadToSurface(mLiveMidX, mLiveMidY, mLiveCtrlX, mLiveCtrlY, newMidX, newMidY, mActiveStroke);
+            mLiveMidX = newMidX;
+            mLiveMidY = newMidY;
+            mLiveCtrlX = curSx;
+            mLiveCtrlY = curSy;
         }
     }
 
@@ -2280,8 +2303,23 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
     }
 
     /**
-     * 부분 지우개 / 형광펜 드래그 시 GPU 60fps VSync 프레임 갱신
+     * 펜 필기(ACTION_MOVE) 시 중간점 2차 베지어 곡선(quadTo)을 OSD[1]에 직접 그려
+     * 쓰는 순간부터 GNFLNOTE와 동일한 부드러운 곡선 질감을 구현!
      */
+    private void drawFastLiveQuadToSurface(float sx, float sy, float cx, float cy,
+                                           float ex, float ey, InkStroke st) {
+        if (mAccelerator != null && mAccelerator.isAvailable()) {
+            mUiHandler.removeCallbacks(mIdleCleanOverlayRunnable);
+            float strokeW = Math.max(2f, st.widthDoc * mScale);
+            mLiveSegPaint.setColor(st.color);
+            mLiveSegPaint.setAlpha(st.isHighlighter ? 92 : 255);
+            mLiveSegPaint.setStrokeWidth(strokeW);
+            mLiveSegPaint.setStrokeCap(st.isHighlighter ? Paint.Cap.SQUARE : Paint.Cap.ROUND);
+            mAccelerator.drawQuadSegmentAndFlush(sx, sy, cx, cy, ex, ey, mLiveSegPaint, st.isHighlighter);
+            return;
+        }
+        scheduleVsyncFrame();
+    }
     private void renderDirtyRegion(Rect dirty) {
         scheduleVsyncFrame();
     }
@@ -2336,7 +2374,10 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
             for (InkStroke ms : mMultiPenStrokes.values()) drawStroke(canvas, ms);
             canvas.restore();
 
-            if (mShowEraserCircle) canvas.drawCircle(mEraserCircleX, mEraserCircleY, mEraserCircleR, mEraserRingPaint);
+            if (mShowEraserCircle) {
+                canvas.drawCircle(mEraserCircleX, mEraserCircleY, mEraserCircleR, mEraserFillPaint);
+                canvas.drawCircle(mEraserCircleX, mEraserCircleY, mEraserCircleR, mEraserRingPaint);
+            }
             if (mEraserRectDragging) drawEraserSelectionBox(canvas);
             drawTopRightBadge(canvas, "✂ 집중 풀이 중 (올가미로 복귀)");
             return;
@@ -2377,7 +2418,10 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
         for (InkStroke ms : mMultiPenStrokes.values()) drawStroke(canvas, ms);
         canvas.restore();
 
-        if (mShowEraserCircle) canvas.drawCircle(mEraserCircleX, mEraserCircleY, mEraserCircleR, mEraserRingPaint);
+        if (mShowEraserCircle) {
+            canvas.drawCircle(mEraserCircleX, mEraserCircleY, mEraserCircleR, mEraserFillPaint);
+            canvas.drawCircle(mEraserCircleX, mEraserCircleY, mEraserCircleR, mEraserRingPaint);
+        }
         if (mEraserRectDragging) drawEraserSelectionBox(canvas);
         if (mLassoDragging && mLassoScreenPts.size() >= 2) {
             canvas.drawPath(mLassoScreenPath, mLassoFillPaint);

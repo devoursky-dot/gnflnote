@@ -1,9 +1,9 @@
 {
-    "versionCode":  101,
-    "versionName":  "1.0.1",
-    "buildDate":  "2026-11-27 19:05",
+    "versionCode":  102,
+    "versionName":  "1.0.2",
+    "buildDate":  "2026-11-30 14:30",
     "apkUrl":  "https://raw.githubusercontent.com/devoursky-dot/gnflnote/main/gnflpdf/ota/GNFLPDF.apk",
-    "sha256":  "eef2b026ddec04332ae5a4e8d5ffcd4c518b1b3991301f00dddee47d13ce8997",
+    "sha256":  "49b34806f8e56b66b9a8b66036d93f015519e2171993cd95f5f323f623b9e286",
     "sizeBytes":  16965411,
-    "releaseNotes":  "손바닥/손등 유동 원형 지우개(최대 터치 면적 연동) + 툴바 영역 선택 지우개(걸친 판서 일괄 삭제) 업그레이드"
+    "releaseNotes":  "실시간 OSD[1] 2차 베지어 곡선(quadTo) 적용으로 GNFLNOTE급 부드러운 필기감 구현 + 손바닥/손등 유동 지우개 크기 1.65배 확대 및 반투명 원형 커서 개선"
 }
