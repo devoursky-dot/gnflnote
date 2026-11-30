@@ -1,9 +1,9 @@
 {
-    "versionCode":  102,
-    "versionName":  "1.0.2",
-    "buildDate":  "2026-11-30 14:30",
+    "versionCode":  103,
+    "versionName":  "1.0.3",
+    "buildDate":  "2026-11-30 14:59",
     "apkUrl":  "https://raw.githubusercontent.com/devoursky-dot/gnflnote/main/gnflpdf/ota/GNFLPDF.apk",
-    "sha256":  "49b34806f8e56b66b9a8b66036d93f015519e2171993cd95f5f323f623b9e286",
+    "sha256":  "ca72ae04fe5ca83e4306b347819baec6b69a43674b5ed53d771ee74a2f70fafc",
     "sizeBytes":  16965411,
-    "releaseNotes":  "실시간 OSD[1] 2차 베지어 곡선(quadTo) 적용으로 GNFLNOTE급 부드러운 필기감 구현 + 손바닥/손등 유동 지우개 크기 1.65배 확대 및 반투명 원형 커서 개선"
+    "releaseNotes":  "스마트펜 스플라인 곡선 보정 후 드래그하여 전체 위치 평행이동 기능 추가"
 }

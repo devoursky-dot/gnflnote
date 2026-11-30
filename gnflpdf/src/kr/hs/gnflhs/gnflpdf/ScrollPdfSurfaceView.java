@@ -1900,6 +1900,12 @@ public class ScrollPdfSurfaceView extends SurfaceView implements SurfaceHolder.C
                     mActiveStroke.corners[i] = clampPenDocX(mActiveStroke.corners[i] + ddx);
                     mActiveStroke.corners[i + 1] = clampPenDocY(mActiveStroke.corners[i + 1] + ddy);
                 }
+            } else if (mActiveStroke.kind == StrokeKind.FREEHAND && mActiveStroke.points != null) {
+                for (int i = 0; i < mActiveStroke.points.size(); i++) {
+                    PointF pt = mActiveStroke.points.get(i);
+                    pt.x = clampPenDocX(pt.x + ddx);
+                    pt.y = clampPenDocY(pt.y + ddy);
+                }
             }
             mActiveStroke.rebuildPathAndBounds();
             mLastDocX = dx; mLastDocY = dy;
