@@ -1,9 +1,9 @@
-﻿param(
+param(
     [string]$ReleaseNotes = "GNFLPDF 정식 릴리즈 (0.21ms 순정 하드웨어 가속, 480p->4K 가변 렌더링, GNFLNOTE 툴바, 페이지 미리보기, 3GB LRU 캐시/PIN 잠금, GitHub 자동 업데이트)"
 )
 
 $ErrorActionPreference = "Stop"
-$ROOT = "C:\Work\GNFLPDF"
+$ROOT = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Work\GNFLPDF" }
 $REPO_URL = "https://github.com/devoursky-dot/gnflnote.git"
 $STAGE = "$env:TEMP\gnflnote_gnflpdf_stage"
 
@@ -46,10 +46,12 @@ if ($LASTEXITCODE -ne 0) { throw "git clone failed" }
 
 $dst = "$STAGE\gnflpdf"
 if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
-New-Item -ItemType Directory -Force -Path "$dst\src", "$dst\res", "$dst\ota" | Out-Null
+New-Item -ItemType Directory -Force -Path "$dst\src", "$dst\res", "$dst\ota", "$dst\libs", "$dst\lib" | Out-Null
 
 Copy-Item "$ROOT\src\*" "$dst\src" -Recurse -Force
 Copy-Item "$ROOT\res\*" "$dst\res" -Recurse -Force
+Copy-Item "$ROOT\libs\*" "$dst\libs" -Recurse -Force
+Copy-Item "$ROOT\lib\*" "$dst\lib" -Recurse -Force
 Copy-Item "$ROOT\AndroidManifest.xml" "$dst\AndroidManifest.xml" -Force
 Copy-Item "$ROOT\build.ps1" "$dst\build.ps1" -Force
 Copy-Item "$ROOT\publish_ota.ps1" "$dst\publish_ota.ps1" -Force
@@ -60,7 +62,7 @@ Write-Host "=== [4/4] Committing and pushing to GitHub (main) ==="
 Push-Location $STAGE
 try {
     git add gnflpdf
-    git add -f gnflpdf/ota/GNFLPDF.apk
+    git add -f gnflpdf/ota/GNFLPDF.apk gnflpdf/libs gnflpdf/lib
     $status = git status --porcelain gnflpdf
     if ($status) {
         git commit -m "Release GNFLPDF v$vName (code $vCode) with GitHub OTA updater"

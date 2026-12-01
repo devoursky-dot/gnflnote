@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$ROOT = "C:\Work\GNFLPDF"
+$ROOT = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Work\GNFLPDF" }
 $BUILD = "$ROOT\build"
 $SDK = "C:\Users\Notebook\AppData\Local\Android\Sdk"
 $BT = "$SDK\build-tools\36.0.0"
