@@ -46,12 +46,15 @@ if ($LASTEXITCODE -ne 0) { throw "git clone failed" }
 
 $dst = "$STAGE\gnflpdf"
 if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
-New-Item -ItemType Directory -Force -Path "$dst\src", "$dst\res", "$dst\ota", "$dst\libs", "$dst\lib" | Out-Null
+New-Item -ItemType Directory -Force -Path "$dst\src", "$dst\res", "$dst\ota", "$dst\libs", "$dst\lib", "$dst\keystore" | Out-Null
 
 Copy-Item "$ROOT\src\*" "$dst\src" -Recurse -Force
 Copy-Item "$ROOT\res\*" "$dst\res" -Recurse -Force
 Copy-Item "$ROOT\libs\*" "$dst\libs" -Recurse -Force
 Copy-Item "$ROOT\lib\*" "$dst\lib" -Recurse -Force
+if (Test-Path "$ROOT\keystore\release.keystore") {
+    Copy-Item "$ROOT\keystore\release.keystore" "$dst\keystore\release.keystore" -Force
+}
 Copy-Item "$ROOT\AndroidManifest.xml" "$dst\AndroidManifest.xml" -Force
 Copy-Item "$ROOT\build.ps1" "$dst\build.ps1" -Force
 Copy-Item "$ROOT\publish_ota.ps1" "$dst\publish_ota.ps1" -Force
@@ -62,7 +65,7 @@ Write-Host "=== [4/4] Committing and pushing to GitHub (main) ==="
 Push-Location $STAGE
 try {
     git add gnflpdf
-    git add -f gnflpdf/ota/GNFLPDF.apk gnflpdf/libs gnflpdf/lib
+    git add -f gnflpdf/ota/GNFLPDF.apk gnflpdf/libs gnflpdf/lib gnflpdf/keystore
     $status = git status --porcelain gnflpdf
     if ($status) {
         git commit -m "Release GNFLPDF v$vName (code $vCode) with GitHub OTA updater"

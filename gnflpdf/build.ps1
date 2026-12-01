@@ -8,7 +8,7 @@ $ANDROID_JAR = "$SDK\platforms\android-36.1\android.jar"
 $JDK = "C:\Program Files\Android\Android Studio\jbr\bin"
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 $env:PATH = "$JDK;$env:PATH"
-$KEYSTORE = "C:\work\PEN\release.keystore"
+$KEYSTORE = if (Test-Path "$ROOT\keystore\release.keystore") { "$ROOT\keystore\release.keystore" } else { "C:\work\PEN\release.keystore" }
 
 $AAPT2 = "$BT\aapt2.exe"
 $D8 = "$BT\d8.bat"
