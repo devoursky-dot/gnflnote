@@ -1,31 +1,28 @@
-# GNFLNOTE (경남외국어고등학교 전자칠판 판서 앱 — V2.0)
+# GNFL NOTE & GNFLPDF (경남외국어고등학교 4K 전자칠판 판서 스위트)
 
-4K(`3840×2160`) 교실 전자칠판 환경에 최적화한 맞춤형 화이트보드 확장 모듈 및 **GitHub 초경량 OTA 자동 업데이트** 파이프라인입니다.
+4K(`3840×2160`, Amlogic T982) 교실 전자칠판 환경에 최적화한 두 개의 판서 앱과 GitHub OTA 자동 업데이트 파이프라인 저장소입니다.
 
-> 🤖 **다른 AI 에이전트 / 개발자 인수인계 문서**: 전체 아키텍처, 순정 EasiNote 내부 클래스/필드 리버스 엔지니어링 맵, OTA 배포 가이드는 [ARCHITECTURE_AND_HANDOFF.md](./ARCHITECTURE_AND_HANDOFF.md)를 먼저 읽어주세요.
+> 🤖 **다른 AI 에이전트 / 신규 개발자 필독 매뉴얼**
+> - 🧭 **마스터 AI 개발 매뉴얼 (아키텍처·빌드·10대 치명적 주의사항)**: [`AI_DEVELOPER_MANUAL.md`](./AI_DEVELOPER_MANUAL.md)
+> - 📘 **GNFL NOTE 전체 소스코드 전문 (36개 파일)**: [`docs/FULL_SOURCE_GNFLNOTE.md`](./docs/FULL_SOURCE_GNFLNOTE.md)
+> - 📗 **GNFLPDF 전체 소스코드 전문 (23개 파일)**: [`docs/FULL_SOURCE_GNFLPDF.md`](./docs/FULL_SOURCE_GNFLPDF.md)
+> - 🗂️ **초기 리버스 엔지니어링 기록**: [`ARCHITECTURE_AND_HANDOFF.md`](./ARCHITECTURE_AND_HANDOFF.md)
 
-## 주요 기능 (V2.0)
-- **GitHub 초경량 OTA 자동 업데이트 (`UpdateBootstrap`, `scripts/build_ota.ps1`)**
-  - Base APK(280 MB) 1회 설치 후, 기능 수정은 **`ota/gnfl_patch.dex` (~193 KB)** 만 GitHub에서 자동 다운로드·SHA-256 검증 후 재실행 시 즉시 반영
-  - Android 14+ read-only 보안 정책 준수, 오프라인/오류 시 내장 클래스 자동 폴백
-- **PDF 수업 최적화 (`PdfPicker`, `PdfCacheManager`, `PdfRecentSubmenu`, `PdfLinkQrManager`)**
-  - USB/내부 저장소 PDF 다중 페이지 선택(FHD/QHD/4K) 및 항상 새 다음 페이지에 삽입
-  - `☐ 캐시에 저장` 옵션(기본 해제 = 일회성) + 최대 3 GB LRU 내부 캐시 + 페이지 위치 기억
-  - 파일별 **개별 4자리 PIN 잠금/해제** (다른 파일 열기·앱 종료 시 자동 재잠금, 잠금 없는 파일은 길게 눌러 잠금/삭제 선택)
-  - `선택` 툴 터치 시 PDF 내부 **하이퍼링크(`/URI`) 및 QR 코드** 자동 인식 연결
-- **스마트 펜 & 3배 반투명 형광펜 (`SmartPenManager`, `InkShapeRecognizer`, `QuickColorBarManager`, `DietManager`)**
-  - 손그림 직선·원·삼각형·사각형 자동 보정 (`±10°` 스냅 + 각진 모서리)
-  - 배경색 자동 대비 **7계열 × 2단계(14색) 퀵 팔레트**
-  - **가는펜(A) / 굵은펜(B) 독립 형광펜**: 1배 슬라이더 눈금 유지 + 3배 굵기·순정 반투명·가는 금 0%
-- **도형 툴 & 교실 UI 최적화 (`DietManager`, `ToolbarFitHelper`, `LassoCaptureManager`)**
-  - 도형 팝업 내 **펜 스타일 선 두께 슬라이더 + 실시간 원형 미리보기** (2D · 3D 입체도형 · 1번째 손모양 스마트 도형 전체 지원)
-  - 전체화면에서 `도형` 버튼 자동 접힘 방지 (자유창에서는 `더 보기` 정상 동작)
-  - 4K 벡터 **올가미 캡처**, 펜글씨만 삭제, 폭·쪽맞춤, **상단 중앙 터치 통과형 안내 배너**, 경남외고 책 모양 앱 아이콘
+---
 
-## 빌드 및 OTA 배포
-- **전체 Base APK 빌드**: `.\build.ps1` → `C:\Work\GNFLNOTE-V2.0.apk`
-- **초경량 OTA 패치 빌드 (~193 KB)**:
-  ```powershell
-  .\scripts\build_ota.ps1 -PatchVersion 202 -PatchName "2.0.2" -Notes "업데이트 설명"
-  git add src/ ota/ && git commit -m "OTA v2.0.2" && git push origin main
-  ```
+## 1. GNFL NOTE (`v2.0.10`, 저장소 루트)
+- **패키지명**: `com.seewo.easignfl` (순정 Seewo EasiNote 확장 + `~213 KB` 초경량 GitHub DEX 핫패치 OTA)
+- **주요 기능**:
+  - **GitHub 초경량 OTA (`UpdateBootstrap` + `OtaManualUpdater`)**: Base APK 재설치 없이 `ota/gnfl_patch.dex`만 수동 업데이트(`메뉴 → 업데이트`, 자동 알림 배너 비활성화)
+  - **스마트펜 도형·스플라인 보정 + 재드래그 전체 이동**: 직선·원/타원·삼각형·사각형·스플라인 곡선 자동 보정 후 손을 떼지 않고 재드래그하여 위치 이동
+  - **PDF 수업 최적화**: `☐ 캐시에 저장`(기본 해제), 3 GB LRU 캐시, 파일별 4자리 SHA-256 PIN 잠금, `선택` 툴 PDF 하이퍼링크(`/URI`)·QR 코드 연결
+  - **듀얼펜(가는펜/굵은펜) 3배 반투명 형광펜**, 도형 선 두께 슬라이더(2D/3D/스마트도형), 4K 벡터 올가미 캡처, 폭·쪽맞춤, 펜글씨+도형만 삭제
+
+## 2. GNFLPDF (`v1.0.4`, [`gnflpdf/`](./gnflpdf/))
+- **패키지명**: `kr.hs.gnflhs.gnflpdf` (독립 4K 세로 스크롤 PDF 판서 앱 + `~16.9 MB` GitHub APK OTA)
+- **주요 기능**:
+  - **Amlogic T982 0.21ms `OSD[1]` 하드웨어 판서 가속** (`libaccelerator_base.so` + `libmtal.so` + `libc++_shared.so`) + 실시간 2차 베지어 곡선 + 깜빡임 0% Keep-Alive 오버레이
+  - **480p GPU 60fps 스크롤/줌 + 4K 뷰포트 클리핑 선명 렌더링**, 쪽맞춤 + 좌우 여백 판서
+  - **동적 손바닥/손등 원형 지우개 (`1.65×`)** + 툴바 **영역 선택 지우개**(1-Undo)
+  - **스마트펜(도형·스플라인 재드래그 이동)**, PDF 하이퍼링크/QR 탭, 분할 페이지 선택기, 3 GB LRU 캐시 + 4자리 PIN 잠금, HSV 컬러피커, 수동 업데이트(`메뉴 → 🔄 업데이트 확인`, 자동 알림 팝업 비활성화)
+  - 다중 PC 즉시 개발을 위한 `gnflpdf/libs/zxing-core.jar`, `gnflpdf/lib/armeabi-v7a/*.so`, `gnflpdf/keystore/release.keystore` 포함
