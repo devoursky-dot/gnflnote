@@ -182,10 +182,6 @@ public class MainActivity extends Activity {
         refreshToolbarVisuals();
         updateUndoRedoIcons(false, false);
         handleIncomingIntent(getIntent());
-
-        // 앱 실행 2.5초 후 백그라운드에서 GitHub 최신 버전 자동 확인
-        mSurfaceView.postDelayed(() -> GithubUpdateManager.checkForUpdateAsync(
-                MainActivity.this, false, mOtaOverlayHooks), 2500L);
     }
 
     private final GithubUpdateManager.OverlayHooks mOtaOverlayHooks = new GithubUpdateManager.OverlayHooks() {

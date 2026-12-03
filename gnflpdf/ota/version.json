@@ -1,9 +1,9 @@
 {
-    "versionCode":  103,
-    "versionName":  "1.0.3",
-    "buildDate":  "2026-11-30 14:59",
+    "versionCode":  104,
+    "versionName":  "1.0.4",
+    "buildDate":  "2026-12-03 20:37",
     "apkUrl":  "https://raw.githubusercontent.com/devoursky-dot/gnflnote/main/gnflpdf/ota/GNFLPDF.apk",
-    "sha256":  "ca72ae04fe5ca83e4306b347819baec6b69a43674b5ed53d771ee74a2f70fafc",
+    "sha256":  "08736429cb9ac1fa6c4170dc66d9810b8a2af96ab42892df576a3e3d2cf3f0a4",
     "sizeBytes":  16965411,
-    "releaseNotes":  "스마트펜 스플라인 곡선 보정 후 드래그하여 전체 위치 평행이동 기능 추가"
+    "releaseNotes":  "앱 실행 시 자동 업데이트 알림 팝업 제거 (메뉴 -\u003e 업데이트 확인에서 수동 업데이트만 지원)"
 }
