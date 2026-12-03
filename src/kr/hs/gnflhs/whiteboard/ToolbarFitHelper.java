@@ -651,6 +651,8 @@ public class ToolbarFitHelper {
 
     public static void showTopToast(final Activity activity, final String msg, final boolean isLong) {
         if (activity == null || msg == null || msg.isEmpty()) return;
+        // 자동 업데이트 알림 배너 숨김 (수동 확인은 메뉴 → 업데이트에서 가능)
+        if (msg.contains("새 업데이트 v") || msg.contains("업데이트 완료!")) return;
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {

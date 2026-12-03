@@ -234,8 +234,7 @@ public class UpdateBootstrap {
             if (justUpdated) {
                 meta.put("justUpdated", false);
                 writeTextFile(metaFile, meta.toString());
-                final String appliedMsg = "✨ GNFLNOTE v" + patchName + " (" + buildDate + ") 업데이트 완료!";
-                showBannerDelayed(activity, appliedMsg, true, 900L);
+                // 자동 업데이트 완료 알림 배너 표시 생략
             }
         } catch (Throwable t) {
             Log.e(TAG, "Error loading OTA patch", t);
@@ -557,10 +556,7 @@ public class UpdateBootstrap {
                     if (remoteVer <= sActivePatchVersion || minBase > BASE_VERSION_CODE) return;
 
                     if (downloadAndInstallPatch(appCtx, remote)) {
-                        String datePart = remoteDate.isEmpty() ? "" : (" (" + remoteDate + ")");
-                        showBannerDelayed(activity,
-                                "⬇️ 새 업데이트 v" + remoteName + datePart + " 준비 완료! 메뉴 → 업데이트에서 재시작하세요.",
-                                true, 200L);
+                        Log.i(TAG, "Background OTA patch v" + remoteName + " staged silently (notification suppressed)");
                     }
                 } catch (Throwable t) {
                     Log.w(TAG, "Background OTA update check failed: " + t.getMessage());
