@@ -1,10 +1,10 @@
 {
-  "patchVersion": 209,
-  "patchName": "2.0.9",
-  "buildDate": "2026-12-04 07:39",
+  "patchVersion": 210,
+  "patchName": "2.0.10",
+  "buildDate": "2026-12-04 08:09",
   "minBaseVersionCode": 20900200,
   "dexUrl": "https://raw.githubusercontent.com/devoursky-dot/gnflnote/main/ota/gnfl_patch.dex",
-  "sha256": "d36c2e7bac62d11cb6f870fa6acebd26d45e873fed01fb6c7917fe2e67e4303f",
-  "sizeBytes": 200616,
-  "releaseNotes": "자동 업데이트 알림 배너 제거 (메뉴 → 업데이트에서 수동 확인)"
+  "sha256": "ad49c438b1a4f03ca78122858b2f05d938d955054b11f5272f5c33579cbd7262",
+  "sizeBytes": 212752,
+  "releaseNotes": "업데이트 메뉴 클릭 시 강제종료 버그 수정 + 자동 업데이트 알림 배너 제거"
 }

@@ -42,6 +42,7 @@ $srcFiles = @(
     "$WorkDir\src\kr\hs\gnflhs\whiteboard\PdfCacheManager.java",
     "$WorkDir\src\kr\hs\gnflhs\whiteboard\PdfRecentSubmenu.java",
     "$WorkDir\src\kr\hs\gnflhs\whiteboard\PdfLinkQrManager.java",
+    "$WorkDir\src\kr\hs\gnflhs\whiteboard\OtaManualUpdater.java",
     "$WorkDir\src\kr\hs\gnflhs\whiteboard\DietManager.java",
     "$WorkDir\src\kr\hs\gnflhs\whiteboard\SmartPenManager.java",
     "$WorkDir\src\kr\hs\gnflhs\whiteboard\PdfPicker.java",

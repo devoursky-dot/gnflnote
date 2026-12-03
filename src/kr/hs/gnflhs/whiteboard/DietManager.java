@@ -362,7 +362,11 @@ public class DietManager {
                                         ev.recycle();
                                     }
                                 } catch (Throwable ignored) {}
-                                UpdateBootstrap.showManualUpdateDialog(activity);
+                                try {
+                                    OtaManualUpdater.showManualUpdateDialog(activity);
+                                } catch (Throwable t) {
+                                    Log.e(TAG, "OtaManualUpdater.showManualUpdateDialog failed", t);
+                                }
                             }
                             return true;
                         }
